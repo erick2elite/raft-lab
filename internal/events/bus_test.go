@@ -1,6 +1,10 @@
 package events
 
-import "testing"
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+)
 
 func TestBusMonotonicSeqAndRingReplay(t *testing.T) {
 	bus := NewBus(3)
@@ -26,5 +30,27 @@ func TestBusMonotonicSeqAndRingReplay(t *testing.T) {
 		if ev.Seq != wantSeq {
 			t.Fatalf("subscriber got seq %d, want %d", ev.Seq, wantSeq)
 		}
+	}
+}
+
+func TestEventZeroPeerSerializedInJSON(t *testing.T) {
+	rpcEv := Event{Node: 0, Type: "append_entries", Term: 1, From: Peer(0), To: Peer(1)}
+	b, err := json.Marshal(rpcEv)
+	if err != nil {
+		t.Fatalf("Marshal rpcEv: %v", err)
+	}
+	s := string(b)
+	if !strings.Contains(s, `"from":0`) || !strings.Contains(s, `"to":1`) {
+		t.Fatalf("expected from:0 and to:1 in JSON, got %s", s)
+	}
+
+	nonRPCEv := Event{Node: 0, Type: "state_change", Term: 1}
+	b2, err := json.Marshal(nonRPCEv)
+	if err != nil {
+		t.Fatalf("Marshal nonRPCEv: %v", err)
+	}
+	s2 := string(b2)
+	if strings.Contains(s2, `"from"`) || strings.Contains(s2, `"to"`) {
+		t.Fatalf("expected non-RPC event to omit from/to, got %s", s2)
 	}
 }

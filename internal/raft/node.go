@@ -482,8 +482,8 @@ func (n *Node) startElection() {
 			Node: n.id,
 			Type: "vote_request",
 			Term: args.Term,
-			From: n.id,
-			To:   peer,
+			From: events.Peer(n.id),
+			To:   events.Peer(peer),
 		})
 		n.sendVoteAsync(roleCtx, peer, args)
 	}
@@ -586,8 +586,8 @@ func (n *Node) runReplicator(roleCtx context.Context, peer int, wakeCh <-chan st
 					Node:  n.id,
 					Type:  "append_entries",
 					Term:  args.Term,
-					From:  n.id,
-					To:    peer,
+					From:  events.Peer(n.id),
+					To:    events.Peer(peer),
 					Index: args.Entries[len(args.Entries)-1].Index,
 				})
 			} else {
@@ -595,8 +595,8 @@ func (n *Node) runReplicator(roleCtx context.Context, peer int, wakeCh <-chan st
 					Node: n.id,
 					Type: "heartbeat",
 					Term: args.Term,
-					From: n.id,
-					To:   peer,
+					From: events.Peer(n.id),
+					To:   events.Peer(peer),
 				})
 			}
 
@@ -834,8 +834,8 @@ func (n *Node) handleRequestVoteResp(from int, respTerm uint64, reply RequestVot
 		Node:   n.id,
 		Type:   "vote_response",
 		Term:   reply.Term,
-		From:   from,
-		To:     n.id,
+		From:   events.Peer(from),
+		To:     events.Peer(n.id),
 		Detail: detail,
 	})
 
@@ -961,8 +961,8 @@ func (n *Node) handleAppendEntriesResp(from int, respTerm uint64, reply AppendEn
 			Node:   n.id,
 			Type:   "append_response",
 			Term:   reply.Term,
-			From:   from,
-			To:     n.id,
+			From:   events.Peer(from),
+			To:     events.Peer(n.id),
 			Detail: detail,
 		})
 	}

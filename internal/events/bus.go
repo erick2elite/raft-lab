@@ -15,12 +15,15 @@ type Event struct {
 	Node    int             `json:"node"`
 	Type    string          `json:"type"`
 	Term    uint64          `json:"term"`
-	From    int             `json:"from,omitempty"`
-	To      int             `json:"to,omitempty"`
+	From    *int            `json:"from,omitempty"`
+	To      *int            `json:"to,omitempty"`
 	Index   uint64          `json:"index,omitempty"`
 	Command string          `json:"command,omitempty"`
 	Detail  json.RawMessage `json:"detail,omitempty"`
 }
+
+// Peer boxes a node ID so node 0 is serialized as 0 rather than omitted by omitempty.
+func Peer(id int) *int { return &id }
 
 // EventSink receives protocol events emitted by Raft nodes and the orchestrator.
 type EventSink interface {
