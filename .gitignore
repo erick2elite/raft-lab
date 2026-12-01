@@ -1,0 +1,6 @@
+/bin/
+/data/
+/raft-lab
+/raft-lab.exe
+*.test
+*.test.exe

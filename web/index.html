@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>raft-lab — Live Raft Consensus</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">raft-lab</span>
+      <span id="ws-status" class="pill pill-warn">CONNECTING</span>
+    </div>
+    <div class="summary">
+      <span>Leader: <strong id="summary-leader">—</strong></span>
+      <span>Term: <strong id="summary-term">0</strong></span>
+      <span>Partitions: <strong id="summary-partitions">none</strong></span>
+      <button id="btn-heal-top" class="btn btn-accent" type="button">Heal Network</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel panel-graph">
+      <div class="panel-head">
+        <h2>Cluster Graph</h2>
+        <div class="legend">
+          <span class="leg"><i class="dot dot-leader"></i>Leader</span>
+          <span class="leg"><i class="dot dot-candidate"></i>Candidate</span>
+          <span class="leg"><i class="dot dot-follower"></i>Follower</span>
+          <span class="leg"><i class="dot dot-down"></i>Down</span>
+          <span class="leg"><i class="swatch swatch-vote"></i>Vote</span>
+          <span class="leg"><i class="swatch swatch-ok"></i>Append OK</span>
+          <span class="leg"><i class="swatch swatch-fail"></i>Fail</span>
+        </div>
+      </div>
+      <svg id="cluster-svg" viewBox="0 0 540 360" aria-label="Raft cluster graph"></svg>
+    </section>
+
+    <section class="panel panel-controls">
+      <div class="panel-head">
+        <h2>Controls</h2>
+      </div>
+      <form id="cmd-form" class="cmd-form">
+        <select id="cmd-target" aria-label="Target node">
+          <option value="">Auto (Leader)</option>
+        </select>
+        <input id="cmd-input" type="text" value="SET a 1" placeholder="SET key value" autocomplete="off">
+        <button class="btn btn-primary" type="submit">Submit</button>
+      </form>
+      <div id="cmd-feedback" class="feedback" role="status"></div>
+
+      <div class="subhead">Partition Matrix</div>
+      <div class="partition-row">
+        <input id="partition-input" type="text" value="0,1 | 2,3,4" placeholder="e.g. 0,1 | 2,3,4">
+        <button id="btn-partition" class="btn" type="button">Split</button>
+        <button id="btn-isolate-leader" class="btn" type="button">Isolate Leader</button>
+        <button id="btn-heal" class="btn btn-accent" type="button">Heal</button>
+      </div>
+
+      <div class="subhead">Node Faults</div>
+      <div id="node-controls" class="node-controls"></div>
+    </section>
+
+    <section class="panel panel-timeline">
+      <div class="panel-head">
+        <h2>Term Timeline</h2>
+        <span class="hint">Most recent terms left → right · color matches log blocks</span>
+      </div>
+      <div id="timeline-strip" class="timeline-strip"></div>
+    </section>
+
+    <section class="panel panel-logs">
+      <div class="panel-head">
+        <h2>Replicated Logs</h2>
+        <span class="hint">Color = term · green bar = commitIndex · red collapse = truncation</span>
+      </div>
+      <div id="log-lanes" class="log-lanes"></div>
+    </section>
+
+    <section class="panel panel-kv">
+      <div class="panel-head">
+        <h2>KV State Machines</h2>
+        <span id="kv-status" class="pill pill-warn">SYNCING</span>
+      </div>
+      <div id="kv-grid" class="kv-grid"></div>
+    </section>
+
+    <section class="panel panel-events">
+      <div class="panel-head">
+        <h2>Protocol Event Stream</h2>
+        <div id="event-filters" class="filters">
+          <button class="chip active" data-filter="all" type="button">All</button>
+          <button class="chip" data-filter="election" type="button">Elections</button>
+          <button class="chip" data-filter="replication" type="button">Replication</button>
+          <button class="chip" data-filter="fault" type="button">Faults</button>
+        </div>
+      </div>
+      <div id="event-list" class="event-list"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
